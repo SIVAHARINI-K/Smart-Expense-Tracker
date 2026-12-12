@@ -1,0 +1,51 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Smart Expense Tracker{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'tracker/css/style.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">Ledger&nbsp;Fox</span>
+      <span class="brand-tag">Smart Expense Tracker</span>
+    </div>
+    <nav>
+      {% if user.is_authenticated %}
+        <span>Signed in as <strong>{{ user.username }}</strong></span>
+        <a href="{% url 'add_expense' %}" class="btn-ghost-topbar">+ Add expense</a>
+        <form action="{% url 'logout' %}" method="post" style="display:inline;margin:0;">
+          {% csrf_token %}
+          <a href="#" onclick="this.closest('form').submit();return false;">Log out</a>
+        </form>
+      {% else %}
+        <a href="{% url 'login' %}">Log in</a>
+        <a href="{% url 'signup' %}" class="btn-ghost-topbar">Sign up</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main class="{% block main_class %}page{% endblock %}">
+    {% if messages %}
+      <ul class="messages">
+        {% for message in messages %}
+          <li class="{{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    Smart Expense Tracker &middot; every rupee, accounted for.
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

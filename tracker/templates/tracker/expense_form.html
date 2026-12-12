@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} · Smart Expense Tracker{% endblock %}
+
+{% block content %}
+  <span class="eyebrow">Ledger entry</span>
+  <h1 style="margin-bottom:20px;">{{ title }}</h1>
+
+  <div class="form-card">
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label for="{{ form.description.id_for_label }}">Description</label>
+        {{ form.description }}
+        {{ form.description.errors }}
+        <span class="helptext">Mention what it was for &mdash; keywords like "uber" or "pizza" help auto-detect the category.</span>
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.amount.id_for_label }}">Amount (&#8377;)</label>
+        {{ form.amount }}
+        {{ form.amount.errors }}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.category.id_for_label }}">Category</label>
+        {{ form.category }}
+        {{ form.category.errors }}
+        <span class="helptext">Leave on "Auto-detect" to let the tracker predict it from the description.</span>
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.date.id_for_label }}">Date</label>
+        {{ form.date }}
+        {{ form.date.errors }}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.notes.id_for_label }}">Notes (optional)</label>
+        {{ form.notes }}
+        {{ form.notes.errors }}
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+        <a href="{% url 'dashboard' %}" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

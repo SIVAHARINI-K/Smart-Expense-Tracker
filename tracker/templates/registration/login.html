@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Log in · Smart Expense Tracker{% endblock %}
+{% block main_class %}page-narrow{% endblock %}
+
+{% block content %}
+  <div class="auth-card">
+    <h2 class="auth-title">Welcome back</h2>
+    <p class="auth-sub">Log in to see your ledger.</p>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="{{ form.username.id_for_label }}">Username</label>
+        {{ form.username }}
+      </div>
+      <div class="form-group">
+        <label for="{{ form.password.id_for_label }}">Password</label>
+        {{ form.password }}
+      </div>
+      {% if form.errors %}
+        <ul class="errorlist"><li>Your username and password didn't match. Please try again.</li></ul>
+      {% endif %}
+      <button type="submit" class="btn btn-primary btn-block" style="margin-top:8px;">Log in</button>
+      <input type="hidden" name="next" value="{{ next }}">
+    </form>
+
+    <p class="auth-switch">New here? <a href="{% url 'signup' %}">Create an account</a></p>
+  </div>
+{% endblock %}

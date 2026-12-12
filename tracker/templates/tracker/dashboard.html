@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+{% load tracker_extras %}
+{% block title %}Dashboard · Smart Expense Tracker{% endblock %}
+
+{% block content %}
+  <span class="eyebrow">{{ user.username }}'s ledger</span>
+  <h1 style="margin-bottom:22px;">Your spending, at a glance</h1>
+
+  <div class="stub-row">
+    <div class="stub">
+      <div class="stub-label">Total &mdash; {{ period|capfirst }}</div>
+      <div class="stub-value accent mono">&#8377;{{ total|floatformat:2 }}</div>
+    </div>
+    <div class="stub">
+      <div class="stub-label">Entries logged</div>
+      <div class="stub-value">{{ count }}</div>
+    </div>
+    <div class="stub">
+      <div class="stub-label">Top category</div>
+      <div class="stub-value" style="font-size:20px;">
+        {% if chart_labels_list %}{{ chart_labels_list.0 }}{% else %}&mdash;{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="filter-row">
+    <div class="tabs">
+      <a href="?period=today" class="{% if period == 'today' %}active{% endif %}">Today</a>
+      <a href="?period=week" class="{% if period == 'week' %}active{% endif %}">This week</a>
+      <a href="?period=month" class="{% if period == 'month' %}active{% endif %}">This month</a>
+      <a href="?period=all" class="{% if period == 'all' %}active{% endif %}">All time</a>
+    </div>
+    <div class="export-links">
+      <a class="btn btn-outline btn-sm" href="{% url 'download_csv' %}?period={{ period }}">&#8595; CSV</a>
+      <a class="btn btn-outline btn-sm" href="{% url 'download_pdf' %}?period={{ period }}">&#8595; PDF</a>
+      <a class="btn btn-accent btn-sm" href="{% url 'add_expense' %}">+ Add expense</a>
+    </div>
+  </div>
+
+  <div class="panel-row">
+    <div class="panel">
+      <h3><span>Category breakdown</span></h3>
+      {% if has_expenses %}
+        <canvas id="categoryChart" height="220"></canvas>
+      {% else %}
+        <p class="helptext">Add an expense to see the category split here.</p>
+      {% endif %}
+    </div>
+    <div class="panel">
+      <h3><span>Last 6 months</span></h3>
+      <canvas id="trendChart" height="220"></canvas>
+    </div>
+  </div>
+
+  <div class="ledger">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Description</th>
+          <th>Category</th>
+          <th style="text-align:right;">Amount</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for expense in expenses %}
+          <tr>
+            <td class="mono">{{ expense.date|date:"d M Y" }}</td>
+            <td>
+              <div class="desc-cell">{{ expense.description }}</div>
+              {% if expense.notes %}<div class="notes-cell">{{ expense.notes }}</div>{% endif %}
+            </td>
+            <td>
+              <span class="tag" style="color: {{ expense.category|category_color }};">{{ expense.category }}</span>
+            </td>
+            <td class="amount">&#8377;{{ expense.amount|floatformat:2 }}</td>
+            <td>
+              <div class="row-actions">
+                <a class="btn btn-outline btn-sm" href="{% url 'edit_expense' expense.pk %}">Edit</a>
+                <a class="btn btn-danger btn-sm" href="{% url 'delete_expense' expense.pk %}">Delete</a>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="5">
+              <div class="empty-state">
+                <div class="stamp">— nothing logged yet —</div>
+                <p>No expenses for this period. <a href="{% url 'add_expense' %}">Add your first entry</a> to start the ledger.</p>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const inkSoft = '#5B6459';
+
+  {% if has_expenses %}
+  const categoryCtx = document.getElementById('categoryChart');
+  if (categoryCtx) {
+    new Chart(categoryCtx, {
+      type: 'doughnut',
+      data: {
+        labels: {{ chart_labels|safe }},
+        datasets: [{
+          data: {{ chart_values|safe }},
+          backgroundColor: {{ chart_colors|safe }},
+          borderColor: '#FBFCF9',
+          borderWidth: 2,
+        }]
+      },
+      options: {
+        plugins: {
+          legend: { position: 'bottom', labels: { color: inkSoft, boxWidth: 12, font: { family: 'Inter', size: 11 } } }
+        },
+        cutout: '58%'
+      }
+    });
+  }
+  {% endif %}
+
+  const trendCtx = document.getElementById('trendChart');
+  if (trendCtx) {
+    new Chart(trendCtx, {
+      type: 'bar',
+      data: {
+        labels: {{ month_labels|safe }},
+        datasets: [{
+          label: 'Total spent',
+          data: {{ month_values|safe }},
+          backgroundColor: '#1B4332',
+          borderRadius: 3,
+          maxBarThickness: 34,
+        }]
+      },
+      options: {
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: inkSoft, font: { family: 'IBM Plex Mono', size: 10.5 } } },
+          y: { grid: { color: '#E7EAE0' }, ticks: { color: inkSoft, font: { family: 'IBM Plex Mono', size: 10.5 } } }
+        }
+      }
+    });
+  }
+});
+</script>
+{% endblock %}
